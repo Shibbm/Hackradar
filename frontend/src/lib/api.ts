@@ -1,4 +1,4 @@
-const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+const BASE = ((import.meta.env.VITE_API_URL as string | undefined) || "https://hackradar-backend.onrender.com").replace(/\/$/, "");
 const TOKEN_KEY = "hr-token";
 
 export class ApiError extends Error {
