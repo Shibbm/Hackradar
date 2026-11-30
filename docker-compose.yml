@@ -1,0 +1,14 @@
+# Local MySQL 8 for development: docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: hackradar
+      MYSQL_USER: hackradar
+      MYSQL_PASSWORD: change-me
+      MYSQL_ROOT_PASSWORD: change-me-root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports: ["3307:3306"]
+    volumes: [mysql-data:/var/lib/mysql]
+volumes:
+  mysql-data:
