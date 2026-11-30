@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     INGESTION_INTERVAL_HOURS: int = 6
     CLOSING_SOON_DAYS: int = 3
 
+    # Live scraper (app/scraper.py): Devfolio, Unstop, Devpost.
+    # Runs once on startup, then every SCRAPE_INTERVAL_HOURS. Set ENABLE_SCRAPER=false to turn off.
+    ENABLE_SCRAPER: bool = True
+    SCRAPE_INTERVAL_HOURS: int = 6
+
     # Kaggle official API (https://github.com/Kaggle/kaggle-api). Optional.
     KAGGLE_USERNAME: str | None = None
     KAGGLE_KEY: str | None = None

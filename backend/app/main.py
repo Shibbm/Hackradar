@@ -17,25 +17,52 @@ from app.bootstrap import ensure_reference_data
 from app.core.config import settings
 from app.core.ratelimit import limiter
 from app.db.session import SessionLocal
+from app.scraper import purge_demo_data, run_scrape
 
 logging.basicConfig(level=logging.DEBUG if settings.DEBUG else logging.INFO,
                     format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("hackradar")
 
 
+def build_scrape_scheduler():
+    """Background scheduler for the live scraper.
+
+    The first run starts immediately (next_run_time=now) in a background thread,
+    so the API is available right away while scraping happens. After that it
+    runs again every SCRAPE_INTERVAL_HOURS (default 6).
+    """
+    from datetime import datetime, timezone
+
+    from apscheduler.schedulers.background import BackgroundScheduler
+
+    sched = BackgroundScheduler(timezone="UTC", job_defaults={"coalesce": True, "max_instances": 1})
+    sched.add_job(run_scrape, "interval", hours=settings.SCRAPE_INTERVAL_HOURS, id="live_scrape",
+                  kwargs={"triggered_by": "scheduler"}, next_run_time=datetime.now(timezone.utc))
+    return sched
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     with SessionLocal() as db:
         ensure_reference_data(db)
+        # Remove the old sample/demo hackathons. Only real scraped data from now on.
+        purge_demo_data(db)
     scheduler = None
     if settings.ENABLE_SCHEDULER:
         from app.scheduler import build_scheduler
         scheduler = build_scheduler()
         scheduler.start()
         log.info("scheduler started")
+    scrape_scheduler = None
+    if settings.ENABLE_SCRAPER and settings.ENVIRONMENT != "test":
+        scrape_scheduler = build_scrape_scheduler()
+        scrape_scheduler.start()
+        log.info("live scraper started: runs now, then every %sh", settings.SCRAPE_INTERVAL_HOURS)
     yield
     if scheduler:
         scheduler.shutdown(wait=False)
+    if scrape_scheduler:
+        scrape_scheduler.shutdown(wait=False)
 
 
 app = FastAPI(
@@ -86,6 +113,17 @@ def health():
     with SessionLocal() as db:
         db.execute(text("SELECT 1"))
     return {"status": "ok"}
+
+
+@app.post("/api/scrape/refresh", tags=["scraper"])
+@limiter.limit("3/minute")
+def scrape_refresh(request: Request):
+    """Manually scrape Devfolio, Unstop and Devpost right now.
+
+    Takes ~10-40 seconds. Returns how many hackathons were added / updated per
+    source. If a site fails, its error is listed and its old data is kept.
+    """
+    return run_scrape(triggered_by="manual")
 
 
 @app.get("/", include_in_schema=False)

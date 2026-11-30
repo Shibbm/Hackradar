@@ -2,7 +2,7 @@
 agree to share listings with HackRadar (partnership or written permission).
 
 Source config:
-{"feeds": [{"url": "https://localhost:8000/app/integrations/test_feed.json", "token_env": "PARTNER_ACME_TOKEN",
+{"feeds": [{"url": "https://partner.example/hackradar.json", "token_env": "PARTNER_ACME_TOKEN",
             "permission_note": "Partnership agreement 2026-03"}]}
 
 Feed format (documented in README):
