@@ -19,9 +19,9 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
 
-    CORS_ORIGINS: list[str] = ["http://localhost:5173"]
+   
 
-    RATE_LIMIT_DEFAULT: str = "120/minute"
+  CORS_ORIGINS: list[str] = ["http://localhost:5173", "https://hackradar-delta.vercel.app"]
     RATE_LIMIT_AUTH: str = "10/minute"
 
     ENABLE_SCHEDULER: bool = False
