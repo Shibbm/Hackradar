@@ -23,6 +23,7 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: list[str] = ["http://localhost:5173", "https://hackradar-delta.vercel.app"]
     RATE_LIMIT_AUTH: str = "10/minute"
+    RATE_LIMIT_DEFAULT : str = "200/day"
 
     ENABLE_SCHEDULER: bool = False
     STATUS_REFRESH_MINUTES: int = 15
